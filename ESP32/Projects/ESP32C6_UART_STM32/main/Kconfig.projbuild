@@ -1,0 +1,38 @@
+menu "UART Echo Example Configuration"
+
+config EXAMPLE_UART_PORT_NUM
+    int "UART port number"
+    range 0 1
+    default 1
+    help
+        UART communication port number for the example.
+
+config EXAMPLE_UART_BAUD_RATE
+    int "UART communication speed"
+    range 1200 115200
+    default 115200
+    help
+        UART communication speed.
+
+config EXAMPLE_UART_RXD
+    int "UART RXD pin number"
+    range 0 30
+    default 5
+    help
+        GPIO number used for the UART RX pin.
+
+config EXAMPLE_UART_TXD
+    int "UART TXD pin number"
+    range 0 30
+    default 4
+    help
+        GPIO number used for the UART TX pin.
+
+config EXAMPLE_TASK_STACK_SIZE
+    int "UART echo task stack size"
+    range 1024 16384
+    default 3072
+    help
+        Stack size for the UART echo task.
+
+endmenu
