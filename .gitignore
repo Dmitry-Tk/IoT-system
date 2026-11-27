@@ -20,6 +20,7 @@
 !/ESP32/Projects/ESP32C6_RS485_echo/
 !/ESP32/Projects/ESP32C6_UART_echo/
 !/ESP32/Projects/ESP32C6_UART_STM32/
+!/ESP32/Projects/ESP32C6_WiFiws2UART_STM32/
 
 # 5. Исключить папки сборки и кэш на любом уровне вложенности
 **/build/
