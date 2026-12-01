@@ -23,6 +23,9 @@
         button:active { opacity: 0.8; transform: scale(0.98); }
         .btn-on { background: #03dac6; color: #000; }
         .btn-off { background: #373737; color: #fff; }
+        .text-send-row { display: flex; gap: 8px; margin-top: 12px; }
+        .text-send-row input { flex: 1; min-width: 0; padding: 12px; border: 1px solid #444; border-radius: 8px; background: #2c2c2c; color: #e0e0e0; font-size: 0.95rem; }
+        .text-send-row button { flex: 0 0 auto; background: #bb86fc; color: #000; }
         .log { margin-top: 14px; font-size: 0.8rem; color: #888; min-height: 1.2em; text-align: center; }
     </style>
 </head>
@@ -39,12 +42,12 @@
 
         <div class="data-grid">
             <div class="metric">
-                <div class="metric-label">АЦП (RAW 12-bit)</div>
-                <div id="adcRaw" class="metric-val">---</div>
+                <div class="metric-label">Напряжение [В]</div>
+                <div id="voltage" class="metric-val">---</div>
             </div>
             <div class="metric">
-                <div class="metric-label">Напряжение (В)</div>
-                <div id="adcMv" class="metric-val">---</div>
+                <div class="metric-label">Ток [А]</div>
+                <div id="current" class="metric-val">---</div>
             </div>
         </div>
 
@@ -53,9 +56,14 @@
         </div>
 
         <div class="controls">
-            <button class="btn-on" onclick="sendCmd('CMD:LED_ON')">GPIO ВКЛ</button>
-            <button class="btn-off" onclick="sendCmd('CMD:LED_OFF')">GPIO ВЫКЛ</button>
+            <button class="btn-on" onclick="sendCmd('led on')">GPIO ВКЛ</button>
+            <button class="btn-off" onclick="sendCmd('led off')">GPIO ВЫКЛ</button>
         </div>
+
+        <form class="text-send-row" onsubmit="sendText(); return false;">
+            <input id="messageInput" type="text" aria-label="Текст сообщения" placeholder="Введите команду для отправки">
+            <button type="submit">Send</button>
+        </form>
         <div id="logMsg" class="log">Ожидание подключения...</div>
     </div>
 
@@ -63,15 +71,16 @@
         let ws;
         const statusDot = document.getElementById('statusDot');
         const statusText = document.getElementById('statusText');
-        const adcRawEl = document.getElementById('adcRaw');
-        const adcMvEl = document.getElementById('adcMv');
+        const voltageEl = document.getElementById('voltage');
+        const currentEl = document.getElementById('current');
+        const messageInput = document.getElementById('messageInput');
         const logEl = document.getElementById('logMsg');
         const canvas = document.getElementById('adcChart');
         const ctx = canvas.getContext('2d');
 
         // Буфер истории графика (60 точек = 30 секунд при 2 Гц)
         const MAX_POINTS = 60;
-        const MAX_MV = 3300;
+        const MAX_I = 50;
         const history = [];
 
         function resizeCanvas() {
@@ -106,7 +115,7 @@
 
             const steps = 3;
             for (let i = 0; i <= steps; i++) {
-                const val = Math.round((MAX_MV / steps) * i);
+                const val = Math.round((MAX_I / steps) * i);
                 const y = padTop + plotH - (plotH * (i / steps));
 
                 ctx.beginPath();
@@ -129,9 +138,9 @@
             const startOffset = MAX_POINTS - history.length;
 
             history.forEach((val, idx) => {
-                const clamped = Math.max(0, Math.min(MAX_MV, val));
+                const clamped = Math.max(0, Math.min(MAX_I, val));
                 const x = padLeft + (startOffset + idx) * stepX;
-                const y = padTop + plotH - (clamped / MAX_MV) * plotH;
+                const y = padTop + plotH - (clamped / MAX_I) * plotH;
                 if (idx === 0) ctx.moveTo(x, y);
                 else ctx.lineTo(x, y);
             });
@@ -159,14 +168,18 @@
             ws.onmessage = (event) => {
                 try {
                     const data = JSON.parse(event.data);
-                    if (data.adc_raw !== undefined) {
-                        adcRawEl.textContent = data.adc_raw;
-                        const mv = data.adc_mv >= 0 ? data.adc_mv : Math.round((data.adc_raw / 4095) * MAX_MV);
-                        adcMvEl.textContent = mv;
+                    if (data.voltage !== undefined) {
+                        voltageEl.textContent = data.voltage.toFixed(3);
+                        if (typeof data.current === 'number' && Number.isFinite(data.current)) {
+                            currentEl.textContent = data.current.toFixed(3);
+                            const I = data.current;
 
-                        history.push(mv);
-                        if (history.length > MAX_POINTS) history.shift();
-                        drawChart();
+                            history.push(I);
+                            if (history.length > MAX_POINTS) history.shift();
+                            drawChart();
+                        } else {
+                            console.error('Некорректное поле current в телеметрии:', data.current);
+                        }
                     }
                     if (data.ack) {
                         logEl.textContent = `ESP32: ${data.ack}`;
@@ -187,6 +200,21 @@
             if (ws && ws.readyState === WebSocket.OPEN) {
                 ws.send(cmd);
             }
+        }
+
+        function sendText() {
+            const text = messageInput.value;
+            if (!text.trim()) {
+                logEl.textContent = 'Введите команду для отправки';
+                return;
+            }
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                logEl.textContent = 'Нет подключения к ESP32';
+                return;
+            }
+
+            ws.send(text);
+            messageInput.value = '';
         }
 
         resizeCanvas();
