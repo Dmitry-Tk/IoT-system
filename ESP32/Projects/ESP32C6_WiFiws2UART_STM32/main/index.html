@@ -161,7 +161,7 @@
 
             ws.onopen = () => {
                 statusDot.classList.add('connected');
-                statusText.textContent = 'Подключено (192.168.4.1)';
+                statusText.textContent = 'Подключено (${window.location.hostname})';
                 logEl.textContent = 'Связь установлена';
             };
 

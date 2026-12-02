@@ -1,7 +1,7 @@
+#include "web_server.h"
 #include "esp_netif.h"
 #include "esp_http_server.h"
 #include "driver/uart.h"
-#include "web_server.h"
 #include "app_config.h"
 #include "hw_peripheral.h"
 #include "proto.h"
@@ -12,7 +12,6 @@ httpd_handle_t server = NULL;
 // Указатели на встроенный файл index.html во Flash-памяти
 extern const uint8_t index_html_start[] asm("_binary_index_html_start");
 extern const uint8_t index_html_end[]   asm("_binary_index_html_end");
-
 
 // --- Обработчики HTTP и WebSocket ---
 
