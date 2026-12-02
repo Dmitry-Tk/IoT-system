@@ -3,7 +3,8 @@ option(WIFI_USE_STA "Build with Wi-Fi station mode" ON)    # Wi-Fi = WIFI_MODE_S
 
 set(srcs
     "main.c"
-    "proto.h"
+    "parser.h"
+    "parser.c"
     "web_server.h"
     "web_server.c"
     "hw_peripheral.h"

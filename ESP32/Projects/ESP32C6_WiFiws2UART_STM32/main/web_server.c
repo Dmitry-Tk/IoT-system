@@ -4,7 +4,7 @@
 #include "driver/uart.h"
 #include "app_config.h"
 #include "hw_peripheral.h"
-#include "proto.h"
+#include "parser.h"
 
 int client_fds[MAX_WS_CLIENTS] = {-1, -1};
 httpd_handle_t server = NULL;
@@ -67,22 +67,22 @@ static esp_err_t ws_handler(httpd_req_t *req) {
             char ack_msg[64];
             char *pl = (char *)ws_pkt.payload;
 
-            if (strcmp(pl, "led on") == 0) {
+            if (strcmp(pl, "start telemetry") == 0) {
                 set_rgb_led(0, 40, 35);
-                snprintf(ack_msg, sizeof(ack_msg), "{\"ack\": \"WS2812B ВКЛ\"}");
+                snprintf(ack_msg, sizeof(ack_msg), "{\"ack\": \"телеметрия включена\"}");
                 send_packet2STM32(UART_PORT, CMD_START_TELEMETRY, NULL, 0);
-            } else if (strcmp(pl, "led off") == 0) {
+            } else if (strcmp(pl, "stop telemetry") == 0) {
                 set_rgb_led(0, 0, 0);
-                snprintf(ack_msg, sizeof(ack_msg), "{\"ack\": \"WS2812B ВЫКЛ\"}");
+                snprintf(ack_msg, sizeof(ack_msg), "{\"ack\": \"телеметрия выключена\"}");
                 send_packet2STM32(UART_PORT, CMD_STOP_TELEMETRY, NULL, 0);
-            } else if (strcmp(pl, "start adc") == 0) {
+            } else if (strcmp(pl, "start motor") == 0) {
                 ESP_LOGI(TAG, "Получена команда: %s", pl);
-                snprintf(ack_msg, sizeof(ack_msg), "{\"ack\": \"adc start\"}");
+                snprintf(ack_msg, sizeof(ack_msg), "{\"ack\": \"start motor\"}");
                 uart_write_bytes(UART_PORT, pl, strlen(pl));
                 uart_write_bytes(UART_PORT, "\r\n", 2);
-            } else if (strcmp(pl, "stop adc") == 0) {
+            } else if (strcmp(pl, "stop motor") == 0) {
                 ESP_LOGI(TAG, "Получена команда: %s", pl);
-                snprintf(ack_msg, sizeof(ack_msg), "{\"ack\": \"adc stop\"}");
+                snprintf(ack_msg, sizeof(ack_msg), "{\"ack\": \"stop motor\"}");
                 uart_write_bytes(UART_PORT, pl, strlen(pl));
                 uart_write_bytes(UART_PORT, "\r\n", 2);
             } else

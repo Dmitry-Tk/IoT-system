@@ -1,6 +1,6 @@
 /**
  * Цель программы: обмен данными между ESP32C6 и STM32F405 через UART2,
- * управлением которым осуществляется посредством веб-сервера (HTTP/WebSocket), развернутого на ESP32-C6.
+ * управлением которым осуществляется посредством веб-сервера (HTTP/WebSocket), развернутого на ESP32C6.
  * Команды управления ESP32C6/LED и запросы телеметрии для STM32/ADC приходят от клиента (html-страница 
  * http://192.168.4.1/ (SoftAP) или http://esp32c6.local/ (STA)) через WebSocket подключенного через Wi-Fi к ESP32C6. 
  * Запросы телеметрии для STM32/ADC и данные отправляются через UART2 (TXD=GPIO4, RXD=GPIO5) обратно
@@ -29,7 +29,7 @@
 
 #include "app_config.h"
 #include "hw_peripheral.h"
-#include "proto.h"
+#include "parser.h"
 #include "web_server.h"
 
 #if WIFI_USE_STA
@@ -80,7 +80,7 @@ static void adc_telemetry_task(void *pvParameters) {
 
 #if !WIFI_USE_STA
 // Инициализация Wi-Fi в режиме точки доступа (SoftAP)
-static void wifi_init_softap(void) {
+static void init_wifi_softap(void) {
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     esp_netif_create_default_wifi_ap();
@@ -109,20 +109,26 @@ static void wifi_init_softap(void) {
 // Задача FreeRTOS для приема данных от STM32
 void uart_rx_task(void *arg) {
     proto_parser_t parser;
-    proto_parser_init(&parser);
+    parser_init(&parser);
     uint8_t rx_chunk[64];
     char payload4WSclient[256];
     while (1) {
         int n = uart_read_bytes(UART_NUM_1, rx_chunk, sizeof(rx_chunk), pdMS_TO_TICKS(50));
         for (int i = 0; i < n; i++) {
-            if (proto_parse_byte(&parser, rx_chunk[i])) {
+            if (parse_byte(&parser, rx_chunk[i])) {
                 if (parser.cmd == CMD_TELEMETRY && parser.len == sizeof(telemetry_payload_t)) {
                     telemetry_payload_t telemetry;
                     memcpy(&telemetry, &parser.buf[2], sizeof(telemetry));
-                    ESP_LOGI("STM32F405", "U = %2.3f[V], I = %2.3f[A]", telemetry.voltage, telemetry.current);
+                    ESP_LOGI("STM32F405", "U = %2.3f | %2.3f | %2.3f [V], I = %2.3f | %2.3f | %2.3f [A]", 
+                            telemetry.voltage[0], telemetry.voltage[1], telemetry.voltage[2], 
+                            telemetry.current[0], telemetry.current[1], telemetry.current[2]);
                     /// отправка телеметрии на подключенные WebSocket клиенты
                     if (server == NULL || client_fds[0] == -1) continue;
-                    snprintf(payload4WSclient, sizeof(payload4WSclient), "{\"voltage\": %3.0f, \"current\": %.3f}", telemetry.voltage, telemetry.current);
+                    // snprintf(payload4WSclient, sizeof(payload4WSclient), "{\"voltage\": %3.0f, \"current\": %.3f}", telemetry.voltage, telemetry.current);
+                    snprintf(payload4WSclient, sizeof(payload4WSclient),
+                                 "{\"U\": [%.3f, %.3f, %.3f], \"I\": [%.3f, %.3f, %.3f]}",
+                                telemetry.voltage[0], telemetry.voltage[1], telemetry.voltage[2],
+                                telemetry.current[0], telemetry.current[1], telemetry.current[2]);
                     httpd_ws_frame_t ws_pkt = {
                         .final = true,
                         .fragmented = false,
@@ -153,9 +159,9 @@ void app_main(void) {
     init_rgb_led();
     init_uart();
 #if WIFI_USE_STA
-    wifi_init_sta();
+    init_wifi_sta();
 #else
-    wifi_init_softap();
+    init_wifi_softap();
 #endif
     start_webserver();
 

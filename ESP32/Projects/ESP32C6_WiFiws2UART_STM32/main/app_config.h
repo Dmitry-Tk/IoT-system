@@ -1,10 +1,10 @@
 #if WIFI_USE_STA
 // доступно по http://esp32c6.local/
 // Настройки подключения к роутеру (WIFI_MODE_STA)
-// #define WIFI_SSID       "ASUP"
-// #define WIFI_PASS       "asuna2020"
-#define WIFI_SSID       "CXNK00128FA3"
-#define WIFI_PASS       "6b2a861a65767fd8"
+#define WIFI_SSID       "ASUP"
+#define WIFI_PASS       "asuna2020"
+// #define WIFI_SSID       "CXNK00128FA3"
+// #define WIFI_PASS       "6b2a861a65767fd8"
 #define MDNS_HOSTNAME   "esp32c6"
 #else
 // доступно по http://192.168.4.1/

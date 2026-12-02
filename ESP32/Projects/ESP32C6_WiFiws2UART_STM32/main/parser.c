@@ -1,43 +1,4 @@
-#include <stddef.h>
-#include "driver/uart.h"
-
-#define PROTO_SYNC1     0xAA
-#define PROTO_SYNC2     0x55
-#define MAX_PAYLOAD     128
-
-// списоккоманд
-enum {
-    CMD_TELEMETRY       = 0x01, // STM32 -> ESP32
-    CMD_START_TELEMETRY = 0x02, // ESP32 -> STM32
-    CMD_STOP_TELEMETRY  = 0x03, // ESP32 -> STM32
-    CMD_ACK             = 0x7F  // Подтверждение
-};
-
-// структура полезной нагрузки (упакована без выравнивания)
-// учтено, что в ESP-IDF float = float32_t
-typedef struct __attribute__((packed)) {
-    float voltage;
-    float current;
-} telemetry_payload_t;
-
-typedef enum {
-    ST_SYNC1,
-    ST_SYNC2,
-    ST_CMD,
-    ST_LEN,
-    ST_PAYLOAD,
-    ST_CRC_L,
-    ST_CRC_H
-} proto_state_t;
-
-typedef struct {
-    proto_state_t state;
-    uint8_t cmd;
-    uint8_t len;
-    uint8_t idx;
-    uint8_t buf[2 + MAX_PAYLOAD]; // [0]=cmd, [1]=len, [2..]=payload
-    uint16_t rx_crc;
-} proto_parser_t;
+#include "parser.h"
 
 // Стандартный CRC16-Modbus (полином 0xA001, начальное значение 0xFFFF)
 static inline uint16_t get_crc16(const uint8_t *data, size_t len) {
@@ -52,12 +13,12 @@ static inline uint16_t get_crc16(const uint8_t *data, size_t len) {
     return crc;
 }
 
-static inline void proto_parser_init(proto_parser_t *p) {
+inline void parser_init(proto_parser_t *p) {
     p->state = ST_SYNC1;
 }
 
 // Возвращает 1, когда принят и проверен по CRC целый пакет
-static inline int proto_parse_byte(proto_parser_t *p, uint8_t byte) {
+inline int parse_byte(proto_parser_t *p, uint8_t byte) {
     switch (p->state) {
         case ST_SYNC1:
             if (byte == PROTO_SYNC1) p->state = ST_SYNC2;
@@ -108,7 +69,7 @@ static inline int proto_parse_byte(proto_parser_t *p, uint8_t byte) {
 }
 
 // Отправка пакета данных на STM32 через UART2
-static inline void send_packet2STM32(uart_port_t port, uint8_t cmd, const void *payload, uint8_t len) {
+inline void send_packet2STM32(uart_port_t port, uint8_t cmd, const void *payload, uint8_t len) {
     uint8_t frame[6 + MAX_PAYLOAD];
     frame[0] = PROTO_SYNC1;
     frame[1] = PROTO_SYNC2;
