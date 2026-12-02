@@ -13,7 +13,7 @@ static inline uint16_t get_crc16(const uint8_t *data, size_t len) {
     return crc;
 }
 
-inline void parser_init(proto_parser_t *p) {
+inline void init_parser(proto_parser_t *p) {
     p->state = ST_SYNC1;
 }
 

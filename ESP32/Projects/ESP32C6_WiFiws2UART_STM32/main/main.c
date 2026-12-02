@@ -109,7 +109,7 @@ static void init_wifi_softap(void) {
 // Задача FreeRTOS для приема данных от STM32
 void uart_rx_task(void *arg) {
     proto_parser_t parser;
-    parser_init(&parser);
+    init_parser(&parser);
     uint8_t rx_chunk[64];
     char payload4WSclient[256];
     while (1) {
@@ -124,7 +124,6 @@ void uart_rx_task(void *arg) {
                             telemetry.current[0], telemetry.current[1], telemetry.current[2]);
                     /// отправка телеметрии на подключенные WebSocket клиенты
                     if (server == NULL || client_fds[0] == -1) continue;
-                    // snprintf(payload4WSclient, sizeof(payload4WSclient), "{\"voltage\": %3.0f, \"current\": %.3f}", telemetry.voltage, telemetry.current);
                     snprintf(payload4WSclient, sizeof(payload4WSclient),
                                  "{\"U\": [%.3f, %.3f, %.3f], \"I\": [%.3f, %.3f, %.3f]}",
                                 telemetry.voltage[0], telemetry.voltage[1], telemetry.voltage[2],

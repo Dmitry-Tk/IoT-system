@@ -1,3 +1,8 @@
+#ifndef __HW_PERIPHERAL_H__
+#define __HW_PERIPHERAL_H__
+
+#include "stdint.h"
+
 // Настройки UART2 для обмена данными с STM32F405
 #define UART_PORT      UART_NUM_1
 #define TXD            GPIO_NUM_4
@@ -13,3 +18,5 @@
 void init_uart(void);
 void init_rgb_led(void);
 void set_rgb_led(uint8_t r, uint8_t g, uint8_t b);
+
+#endif // __HW_PERIPHERAL_H__

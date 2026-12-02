@@ -1,5 +1,6 @@
 #ifndef __PARSER_H__
 #define __PARSER_H__
+
 #include <stddef.h>
 #include "driver/uart.h"
 
@@ -41,7 +42,7 @@ typedef struct {
     uint16_t rx_crc;
 } proto_parser_t;
 
-void parser_init(proto_parser_t *p);
+void init_parser(proto_parser_t *p);
 int parse_byte(proto_parser_t *p, uint8_t byte);
 void send_packet2STM32(uart_port_t port, uint8_t cmd, const void *payload, uint8_t len);
 

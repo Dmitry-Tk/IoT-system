@@ -1,3 +1,4 @@
+#include "hw_peripheral.h"
 #include <stdio.h>
 #include <stdint.h>
 #include "freertos/FreeRTOS.h"
@@ -5,7 +6,6 @@
 #include "esp_log.h"
 #include "driver/uart.h"
 #include "led_strip.h"
-#include "hw_peripheral.h"
 #include "app_config.h"
 
 led_strip_handle_t led_strip = nullptr;
