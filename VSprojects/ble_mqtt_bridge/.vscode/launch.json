@@ -1,5 +1,6 @@
 {
     "configurations": [
+        
         {
             "name": "CMake: debug ble_mqtt_bridge",
             "type": "cppdbg",

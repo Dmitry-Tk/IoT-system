@@ -9,6 +9,11 @@
 # 3. Внутри /VSprojects/ заблокировать всё, кроме нужного проекта
 /VSprojects/*
 !/VSprojects/ble_mqtt_bridge/
+!/VSprojects/demo_ImGui_ImPlot/
+!/VSprojects/demo_ImGui_ImPlot3D/
+!/VSprojects/demo_ImGui_ImPlot_ImPlot3D/
+!/VSprojects/template_ImGui_ImPlot_prj/
+!/VSprojects/TD2D-GL/
 
 # 4. Внутри /ESP32/ заблокировать всё, открыть промежуточную папку Projects/,
 # затем заблокировать всё внутри Projects/ и открыть только целевые проекты
