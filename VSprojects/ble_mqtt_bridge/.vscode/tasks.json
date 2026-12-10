@@ -4,20 +4,27 @@
             "type": "shell",
             "label": "CMake: build debug",
             "command": "cmake",
-            "args": [
-                "--build",
-                "--preset",
-                "debug"
-            ],
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
+            "args": ["--build", "--preset", "debug"],
+            "options": {"cwd": "${workspaceFolder}"},
             "problemMatcher": "$gcc",
             "group": {
                 "kind": "build",
                 "isDefault": true
             },
             "detail": "Builds the CMake Debug preset."
+        },
+        {
+            "type": "shell",
+            "label": "CMake: build release",
+            "command": "cmake",
+            "args": ["--build", "--preset", "release"],
+            "options": {"cwd": "${workspaceFolder}"},
+            "problemMatcher": "$gcc",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "Builds the CMake Release preset."
         }
     ],
     "version": "2.0.0"
