@@ -1,6 +1,10 @@
 #ifndef __PARSER_H__
 #define __PARSER_H__
 
+#include <stddef.h>//size_t
+#include <stdint.h>//uint8_t, uint16_t
+#include "driver/uart.h"//uart_port_t
+
 #define PROTO_SYNC1     0xAA
 #define PROTO_SYNC2     0x55
 #define MAX_PAYLOAD     128
