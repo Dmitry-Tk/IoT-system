@@ -31,7 +31,7 @@
   "clangd.arguments": [
     "--background-index",
     "--query-driver=**",
-    "--compile-commands-dir=/home/dmitry/Work/ESP32/Projects/ESP32C6_Sensor_on_WiFi_WebSocket/build"
+    "--compile-commands-dir=/home/dmitry/Work/ESP32/Projects/ESP32C6_WiFiws2UART_STM32/build"
   ],
   "idf.flashType": "UART"
 }
