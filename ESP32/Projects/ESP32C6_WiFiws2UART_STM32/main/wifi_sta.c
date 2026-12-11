@@ -4,8 +4,11 @@
 #include "esp_wifi.h"
 #include "esp_log.h"
 #include "hw_peripheral.h"
-#include "web_server.h"
 #include "mdns.h"
+
+#if !WIFI_USE_STA
+#include "web_server.h"
+#endif
 
 static bool mdns_started = false;
 static esp_timer_handle_t reconnect_timer = NULL;

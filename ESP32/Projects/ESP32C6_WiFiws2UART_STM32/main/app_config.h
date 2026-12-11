@@ -1,3 +1,6 @@
+#ifndef _APP_CONFIG_H
+#define _APP_CONFIG_H
+
 #if WIFI_USE_STA
 // доступно по http://esp32c6.local/
 // Настройки подключения к роутеру (WIFI_MODE_STA)
@@ -18,3 +21,4 @@
 #define MAX_WS_CLIENTS 2
 
 extern const char *TAG;
+#endif // _APP_CONFIG_H

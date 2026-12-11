@@ -1,5 +1,4 @@
 #include "web_server.h"
-#include "esp_netif.h"
 #include "esp_http_server.h"
 #include "driver/uart.h"
 #include "app_config.h"

@@ -15,16 +15,12 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
 #include "driver/uart.h"
-#include "esp_event.h"
 #include "esp_http_server.h"
 #include "esp_log.h"
-#include "esp_netif.h"
 #include "esp_random.h"
-#include "esp_wifi.h"
 #include "nvs_flash.h"
 
 #include "app_config.h"
@@ -34,6 +30,10 @@
 
 #if WIFI_USE_STA
 #include "wifi_sta.h"
+#else
+#include "esp_event.h"
+#include "esp_netif.h"
+#include "esp_wifi.h"
 #endif
 
 extern int client_fds[MAX_WS_CLIENTS];
